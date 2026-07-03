@@ -152,7 +152,6 @@ class WalletDetailAPIView(APIView):
     tags=["Rewards"],
 )
 class ClaimRewardAPIView(APIView):
-
     def post(self, request, wallet_id):
 
         serializer = RewardClaimSerializer(data=request.data)
