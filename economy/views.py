@@ -6,10 +6,20 @@ from .serializers import CreditWalletSerializer, InventorySerializer, PurchaseSe
 from .services import WalletService
 from .models import Inventory, Wallet, IdempotencyKey
 from django.db import transaction
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import extend_schema, OpenApiParameter, OpenApiTypes
 
 @extend_schema(
     summary="Credit Wallet",
+    parameters=[
+        OpenApiParameter(
+            name="Idempotency-Key",
+            type=OpenApiTypes.STR,
+            location=OpenApiParameter.HEADER,
+            required=True,
+            description="Unique key to prevent duplicate credit requests.",
+        )
+    ],
+    request=CreditWalletSerializer,
     description="Credits money into the wallet and records a transaction.",
     tags=["Wallet"],
 )
@@ -62,6 +72,16 @@ class CreditWalletAPIView(APIView):
 
 @extend_schema(
     summary="Purchase Item",
+    request=PurchaseSerializer,
+    parameters=[
+        OpenApiParameter(
+            name="Idempotency-Key",
+            type=OpenApiTypes.STR,
+            location=OpenApiParameter.HEADER,
+            required=True,
+            description="Unique key to prevent duplicate purchase requests.",
+        )
+    ],
     description="Purchases an item from the inventory and updates the wallet balance.",
     tags=["Wallet"],
 )
@@ -133,6 +153,7 @@ class PurchaseAPIView(APIView):
             )
 @extend_schema(
     summary="Get Wallet Details",
+    request=WalletSerializer,
     description="Retrieves the details of a specific wallet.",
     tags=["Wallet"],
 )
@@ -148,6 +169,7 @@ class WalletDetailAPIView(APIView):
     
 @extend_schema(
     summary="Claim Reward",
+    request=RewardClaimSerializer,
     description="Claims a reward for the wallet and updates the balance.",
     tags=["Rewards"],
 )
@@ -182,6 +204,7 @@ class ClaimRewardAPIView(APIView):
             )
 @extend_schema(
     summary="Create Wallet",
+    request=WalletCreateSerializer,
     description="Creates a new wallet for a user.",
     tags=["Wallet"],
 )
@@ -212,6 +235,7 @@ class WalletCreateAPIView(APIView):
             )
 @extend_schema(
     summary="Debit Wallet",
+    request=WalletTransactionSerializer,
     description="Debits money from the wallet and records a transaction.",
     tags=["Wallet"],
 )
@@ -247,6 +271,7 @@ class DebitWalletAPIView(APIView):
             )
 @extend_schema(
     summary="List Transactions",
+    request=TransactionSerializer,
     description="Retrieves a list of transactions for a specific wallet.",
     tags=["Transaction"],
 ) 
@@ -263,8 +288,9 @@ class TransactionListAPIView(APIView):
         return Response(serializer.data)
 
 @extend_schema(
-    summary="List Inventory",
-    description="Retrieves a list of inventory items for a specific wallet.",
+    summary="Create and List Inventory Items",
+    request = InventorySerializer,
+    description="Creates a new inventory item or retrieves a list of inventory items for a specific wallet.",
     tags=["Inventory"],
 )
 class InventoryAPIView(APIView):
