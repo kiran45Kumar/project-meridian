@@ -1,5 +1,5 @@
 from django.db import transaction
-
+from .logger import logger
 from .models import Wallet, Transaction, Inventory, RewardClaim
 
 
@@ -13,7 +13,7 @@ class WalletService:
 
         wallet.balance += amount
         wallet.save()
-
+        logger.info(f"Wallet {wallet_id} credited with amount {amount}. New balance: {wallet.balance}")
         Transaction.objects.create(
             wallet=wallet,
             transaction_type=Transaction.CREDIT,
@@ -33,7 +33,7 @@ class WalletService:
 
         wallet.balance -= amount
         wallet.save()
-
+        logger.info(f"Wallet {wallet_id} debited with amount {amount} for purchasing {item_name}. New balance: {wallet.balance}")
         inventory, created = Inventory.objects.get_or_create(
             wallet=wallet,
             item_name=item_name,
@@ -73,7 +73,7 @@ class WalletService:
 
         wallet.balance += reward_amount
         wallet.save()
-
+        logger.info(f"Wallet {wallet_id} credited with reward amount {reward_amount} for claiming reward code {reward_code}. New balance: {wallet.balance}")
         Transaction.objects.create(
             wallet=wallet,
             transaction_type=Transaction.CREDIT,
@@ -103,7 +103,7 @@ class WalletService:
 
         wallet.balance -= amount
         wallet.save()
-
+        logger.info(f"Wallet {wallet_id} debited with amount {amount}. New balance: {wallet.balance}")
         Transaction.objects.create(
             wallet=wallet,
             transaction_type=Transaction.DEBIT,

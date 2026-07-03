@@ -13,6 +13,12 @@ class CreditWalletSerializer(serializers.Serializer):
     description = serializers.CharField(
         max_length=255
     )
+    def validate_amount(self, value):
+        if value <= 0:
+            raise serializers.ValidationError(
+                "Amount must be greater than zero."
+            )
+        return value
 
 class PurchaseSerializer(serializers.Serializer):
 
@@ -29,9 +35,12 @@ class PurchaseSerializer(serializers.Serializer):
         default=1
     )
 
-
-    from .models import Wallet, Transaction, Inventory, RewardClaim
-
+    def validate_amount(self, value):
+        if value <= 0:
+            raise serializers.ValidationError(
+                "Amount must be greater than zero."
+            )
+        return value
 
 class TransactionSerializer(serializers.ModelSerializer):
 
