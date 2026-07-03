@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.contrib import admin
-from .models import Wallet, Transaction, Inventory, RewardClaim
+from .models import IdempotencyKey, Wallet, Transaction, Inventory, RewardClaim
 # Register your models here.
 
 
@@ -51,3 +51,5 @@ class RewardClaimAdmin(admin.ModelAdmin):
         "wallet__user__username",
         "reward_code",
     )
+
+admin.site.register(IdempotencyKey)

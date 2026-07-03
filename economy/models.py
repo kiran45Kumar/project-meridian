@@ -108,3 +108,14 @@ class RewardClaim(models.Model):
 
     def __str__(self):
         return f"{self.wallet.user.username} - {self.reward_code}"
+
+
+class IdempotencyKey(models.Model):
+    key = models.CharField(max_length=255, unique=True)
+    endpoint = models.CharField(max_length=255)
+    response = models.JSONField()
+    status_code = models.IntegerField(default=200)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.key
