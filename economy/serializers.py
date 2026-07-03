@@ -1,5 +1,5 @@
 from rest_framework import serializers
-
+from decimal import Decimal
 from .models import Inventory, RewardClaim, Transaction, Wallet
 
 
@@ -7,7 +7,7 @@ class CreditWalletSerializer(serializers.Serializer):
     amount = serializers.DecimalField(
         max_digits=12,
         decimal_places=2,
-        min_value=0.01
+        min_value=Decimal("0.01")
     )
 
     description = serializers.CharField(
@@ -27,7 +27,7 @@ class PurchaseSerializer(serializers.Serializer):
     amount = serializers.DecimalField(
         max_digits=12,
         decimal_places=2,
-        min_value=0.01
+        min_value=Decimal("0.01")
     )
 
     quantity = serializers.IntegerField(

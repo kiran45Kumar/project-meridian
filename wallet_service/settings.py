@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "rest_framework",
     "economy",
+    "drf_spectacular",
 ]
 
 MIDDLEWARE = [
@@ -128,6 +129,7 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 10,
     "EXCEPTION_HANDLER": "economy.exceptions.custom_exception_handler",
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 
 LOGGING = {
@@ -142,4 +144,9 @@ LOGGING = {
         "handlers": ["console"],
         "level": "INFO",
     },
+}
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Project Meridian API",
+    "DESCRIPTION": "Wallet and Economy Backend",
+    "VERSION": "1.0.0",
 }

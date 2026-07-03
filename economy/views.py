@@ -6,6 +6,13 @@ from .serializers import CreditWalletSerializer, InventorySerializer, PurchaseSe
 from .services import WalletService
 from .models import Inventory, Wallet, IdempotencyKey
 from django.db import transaction
+from drf_spectacular.utils import extend_schema
+
+@extend_schema(
+    summary="Credit Wallet",
+    description="Credits money into the wallet and records a transaction.",
+    tags=["Wallet"],
+)
 class CreditWalletAPIView(APIView):
 
     def post(self, request, wallet_id):
@@ -53,6 +60,11 @@ class CreditWalletAPIView(APIView):
             status=status.HTTP_200_OK
         )
 
+@extend_schema(
+    summary="Purchase Item",
+    description="Purchases an item from the inventory and updates the wallet balance.",
+    tags=["Wallet"],
+)
 class PurchaseAPIView(APIView):
 
     def post(self, request, wallet_id):
@@ -89,7 +101,7 @@ class PurchaseAPIView(APIView):
 
             response_data = {
                 "message": "Purchase successful",
-                "balance": wallet.balance,
+                "balance": float(wallet.balance),
             }
 
             IdempotencyKey.objects.create(
@@ -119,6 +131,11 @@ class PurchaseAPIView(APIView):
                 error_data,
                 status=status.HTTP_400_BAD_REQUEST,
             )
+@extend_schema(
+    summary="Get Wallet Details",
+    description="Retrieves the details of a specific wallet.",
+    tags=["Wallet"],
+)
 class WalletDetailAPIView(APIView):
 
     def get(self, request, wallet_id):
@@ -128,6 +145,12 @@ class WalletDetailAPIView(APIView):
         serializer = WalletSerializer(wallet)
 
         return Response(serializer.data)
+    
+@extend_schema(
+    summary="Claim Reward",
+    description="Claims a reward for the wallet and updates the balance.",
+    tags=["Rewards"],
+)
 class ClaimRewardAPIView(APIView):
 
     def post(self, request, wallet_id):
@@ -158,6 +181,11 @@ class ClaimRewardAPIView(APIView):
                 },
                 status=status.HTTP_400_BAD_REQUEST
             )
+@extend_schema(
+    summary="Create Wallet",
+    description="Creates a new wallet for a user.",
+    tags=["Wallet"],
+)
 class WalletCreateAPIView(APIView):
 
     def post(self, request):
@@ -183,6 +211,11 @@ class WalletCreateAPIView(APIView):
                 {"error": str(e)},
                 status=status.HTTP_400_BAD_REQUEST
             )
+@extend_schema(
+    summary="Debit Wallet",
+    description="Debits money from the wallet and records a transaction.",
+    tags=["Wallet"],
+)
 class DebitWalletAPIView(APIView):
 
     def post(self, request, wallet_id):
@@ -213,7 +246,11 @@ class DebitWalletAPIView(APIView):
                 },
                 status=status.HTTP_400_BAD_REQUEST
             )
-
+@extend_schema(
+    summary="List Transactions",
+    description="Retrieves a list of transactions for a specific wallet.",
+    tags=["Transaction"],
+) 
 class TransactionListAPIView(APIView):
 
     def get(self, request, wallet_id):
@@ -226,6 +263,11 @@ class TransactionListAPIView(APIView):
 
         return Response(serializer.data)
 
+@extend_schema(
+    summary="List Inventory",
+    description="Retrieves a list of inventory items for a specific wallet.",
+    tags=["Inventory"],
+)
 class InventoryAPIView(APIView):
 
     def get(self, request):
